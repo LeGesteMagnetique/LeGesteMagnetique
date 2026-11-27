@@ -129,7 +129,7 @@
       <div class="section-wrap contact-grid">
         <div><p class="overline">CONTACT</p><h2>Demander une<br>séance à distance.</h2><p>Pour poser une question ou demander une séance, contactez-moi directement.</p></div>
         <div class="contact-card"><span class="contact-mark" aria-hidden="true">✳</span><h3>Jérémy Magnétisme et Énergie</h3>
-          <form id="contact-form" action="https://script.google.com/macros/s/DEPLOYMENT_ID_REQUIRED/exec" method="post" target="mail-response-frame" novalidate>
+          <form id="contact-form" action="https://script.google.com/macros/s/AKfycbyiFkHyySKQaPC5GJBR_yIcPe3R4QUk96HtQvTTbzVifwagn-YqvtAonQINmmQ8Rxqt/exec" method="post" target="mail-response-frame" novalidate>
             <div class="form-grid">
               <label>Nom<input name="nom" autocomplete="family-name" required></label>
               <label>Prénom<input name="prenom" autocomplete="given-name" required></label>
@@ -236,7 +236,7 @@
         formStatus.textContent = "Choisissez une photo JPEG, PNG ou WebP de 5 Mo maximum.";
         return;
       }
-      if (contactForm.action.includes("DEPLOYMENT_ID_REQUIRED")) {
+      if (contactForm.action.includes("AKfycbyiFkHyySKQaPC5GJBR_yIcPe3R4QUk96HtQvTTbzVifwagn-YqvtAonQINmmQ8Rxqt")) {
         formStatus.textContent = "Le formulaire est en cours de configuration.";
         return;
       }
