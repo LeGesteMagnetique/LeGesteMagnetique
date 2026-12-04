@@ -4,7 +4,7 @@ services:
     runtime: static
     repo: https://github.com/LeGesteMagnetique/LeGesteMagnetique.git
     branch: main
-    buildCommand: mkdir -p public && cp index.html style.css app.js logo-le-geste-magnetique.svg pierres-contact-sheet.svg mentions-legales.html confidentialite.html robots.txt sitemap.xml public/
+    buildCommand: mkdir -p public && cp index.html style.css app.js logo-le-geste-magnetique.svg mentions-legales.html confidentialite.html robots.txt sitemap.xml public/
     staticPublishPath: public
     autoDeployTrigger: commit
     headers:
