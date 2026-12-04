@@ -138,7 +138,7 @@
               <label>Prénom<input name="prenom" autocomplete="given-name" required></label>
               <label>Âge<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
               <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-              <label class="photo-label">Photo<span class="photo-picker"><input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><span>Choisir une photo</span></span></label>
+              <label class="photo-label">Photo (facultative)<span class="photo-picker"><input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><span>Choisir une photo</span></span></label>
             </div>
             <input type="hidden" name="photoBase64" id="photo-base64">
             <input type="hidden" name="photoFilename" id="photo-filename-value">
@@ -148,7 +148,7 @@
             <label class="description-label">Description
               <textarea name="description" rows="5" maxlength="3000" placeholder="Décrivez en quelques mots la raison de votre demande." required></textarea>
             </label>
-            <label class="privacy-consent"><input name="consent" type="checkbox" value="yes" required><span>J’accepte l’envoi de ma demande et de la photo par e-mail pour recevoir une réponse. J’ai lu la <a href="/confidentialite.html">politique de confidentialité</a>. Si la demande concerne un mineur, je confirme être son représentant légal.</span></label>
+            <label class="privacy-consent"><input name="consent" type="checkbox" value="yes" required><span>J’accepte l’envoi de ma demande par e-mail pour recevoir une réponse. Si je joins une photo, j’accepte qu’elle soit transmise avec ma demande. J’ai lu la <a href="/confidentialite.html">politique de confidentialité</a>. Si la demande concerne un mineur, je confirme être son représentant légal.</span></label>
             <button class="button button-primary form-submit" type="submit">Envoyer par e-mail</button>
             <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
           </form>
