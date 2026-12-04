@@ -75,20 +75,25 @@ contactForm.addEventListener("submit", async (event) => {
   if (!contactForm.reportValidity() || submissionPending) return;
   const photo = photoInput.files[0];
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-  if (!photo || !allowedTypes.includes(photo.type) || photo.size > 5 * 1024 * 1024) {
-    setStatus(formStatus, "Choisissez une photo JPEG, PNG ou WebP de 5 Mo maximum.");
+  if (photo && (!allowedTypes.includes(photo.type) || photo.size > 5 * 1024 * 1024)) {
+    setStatus(formStatus, "La photo doit être au format JPEG, PNG ou WebP et faire 5 Mo maximum.");
     return;
   }
   try {
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(photo);
-    });
-    photoBase64.value = String(dataUrl).split(",", 2)[1] || "";
-    photoFilenameValue.value = photo.name;
-    photoMimeType.value = photo.type;
+    photoBase64.value = "";
+    photoFilenameValue.value = "";
+    photoMimeType.value = "";
+    if (photo) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(photo);
+      });
+      photoBase64.value = String(dataUrl).split(",", 2)[1] || "";
+      photoFilenameValue.value = photo.name;
+      photoMimeType.value = photo.type;
+    }
     submissionPending = true;
     submitButton.disabled = true;
     setStatus(formStatus, "Envoi en cours…");
@@ -101,7 +106,7 @@ contactForm.addEventListener("submit", async (event) => {
   } catch {
     submissionPending = false;
     submitButton.disabled = false;
-    setStatus(formStatus, "La photo n’a pas pu être préparée. Réessayez ou écrivez-moi par e-mail.");
+    setStatus(formStatus, "La photo n’a pas pu être préparée. Réessayez ou écrivez-moi directement à legestemagnetique@gmail.com.");
   }
 });
 
