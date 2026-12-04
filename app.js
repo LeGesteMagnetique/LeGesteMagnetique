@@ -10,9 +10,19 @@ const photoMimeType = document.querySelector("#photo-mime-type");
 const formStatus = document.querySelector("#form-status");
 const responseFrame = document.querySelector("#mail-response-frame");
 const submitButton = contactForm.querySelector(".form-submit");
+const reviewForm = document.querySelector("#review-form");
+const reviewFrame = document.querySelector("#review-response-frame");
+const reviewStatus = document.querySelector("#review-status");
+const reviewSubmit = reviewForm.querySelector(".review-submit");
 let photoUrl = "";
 let submissionPending = false;
 let responseTimer;
+let reviewTimer;
+
+function setStatus(element, message, success = false) {
+  element.classList.toggle("is-success", success);
+  element.textContent = message;
+}
 
 photoInput.addEventListener("change", () => {
   const file = photoInput.files[0];
@@ -36,18 +46,27 @@ removePhoto.addEventListener("click", () => {
 });
 
 window.addEventListener("message", (event) => {
-  if (event.source !== responseFrame.contentWindow || event.data?.type !== "le-geste-mail-result") return;
-  clearTimeout(responseTimer);
-  submissionPending = false;
-  submitButton.disabled = false;
-  formStatus.textContent = event.data.ok
-    ? "Votre demande a bien été envoyée."
-    : "L’envoi a échoué. Vérifiez les informations ou écrivez-moi directement à legestemagnetique@gmail.com.";
-  if (event.data.ok) {
-    contactForm.reset();
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = "";
-    previewWrap.hidden = true;
+  if (event.data?.type !== "le-geste-mail-result") return;
+  if (event.source === responseFrame.contentWindow) {
+    clearTimeout(responseTimer);
+    submissionPending = false;
+    submitButton.disabled = false;
+    setStatus(formStatus, event.data.ok
+      ? "Merci, votre demande a bien été envoyée."
+      : "L’envoi a échoué. Vérifiez les informations ou écrivez-moi directement à legestemagnetique@gmail.com.", event.data.ok);
+    if (event.data.ok) {
+      contactForm.reset();
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = "";
+      previewWrap.hidden = true;
+    }
+  } else if (event.source === reviewFrame.contentWindow) {
+    clearTimeout(reviewTimer);
+    reviewSubmit.disabled = false;
+    setStatus(reviewStatus, event.data.ok
+      ? "Merci pour votre avis ! Il a bien été envoyé à Jérémy pour vérification avant publication."
+      : "L’envoi a échoué. Vous pouvez réessayer dans un instant.", event.data.ok);
+    if (event.data.ok) reviewForm.reset();
   }
 });
 
@@ -57,7 +76,7 @@ contactForm.addEventListener("submit", async (event) => {
   const photo = photoInput.files[0];
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
   if (!photo || !allowedTypes.includes(photo.type) || photo.size > 5 * 1024 * 1024) {
-    formStatus.textContent = "Choisissez une photo JPEG, PNG ou WebP de 5 Mo maximum.";
+    setStatus(formStatus, "Choisissez une photo JPEG, PNG ou WebP de 5 Mo maximum.");
     return;
   }
   try {
@@ -72,17 +91,29 @@ contactForm.addEventListener("submit", async (event) => {
     photoMimeType.value = photo.type;
     submissionPending = true;
     submitButton.disabled = true;
-    formStatus.textContent = "Envoi en cours…";
+    setStatus(formStatus, "Envoi en cours…");
     contactForm.submit();
     responseTimer = setTimeout(() => {
       submissionPending = false;
       submitButton.disabled = false;
-      formStatus.textContent = "L’envoi prend trop de temps. Vérifiez votre messagerie avant de réessayer.";
+      setStatus(formStatus, "L’envoi prend trop de temps. Vérifiez votre messagerie avant de réessayer.");
     }, 45000);
   } catch {
     submissionPending = false;
     submitButton.disabled = false;
-    formStatus.textContent = "La photo n’a pas pu être préparée. Réessayez ou écrivez-moi par e-mail.";
+    setStatus(formStatus, "La photo n’a pas pu être préparée. Réessayez ou écrivez-moi par e-mail.");
   }
+});
+
+reviewForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!reviewForm.reportValidity() || reviewSubmit.disabled) return;
+  reviewSubmit.disabled = true;
+  setStatus(reviewStatus, "Envoi de votre avis…");
+  reviewForm.submit();
+  reviewTimer = setTimeout(() => {
+    reviewSubmit.disabled = false;
+    setStatus(reviewStatus, "L’envoi prend trop de temps. Vous pouvez réessayer.");
+  }, 45000);
 });
 
