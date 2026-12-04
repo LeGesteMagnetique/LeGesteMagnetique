@@ -11,6 +11,7 @@
   <meta property="og:title" content="Le Geste Magnétique — Magnétisme à distance">
   <meta property="og:description" content="Séances de magnétisme et de réharmonisation énergétique à distance.">
   <title>Le Geste Magnétique — Magnétisme à distance</title>
+  <link rel="icon" href="/logo-le-geste-magnetique.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -134,6 +135,7 @@
               <label>Nom<input name="nom" autocomplete="family-name" required></label>
               <label>Prénom<input name="prenom" autocomplete="given-name" required></label>
               <label>Âge<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
+              <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
               <label class="photo-label">Photo<span class="photo-picker"><input id="photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><span>Choisir une photo</span></span></label>
             </div>
             <input type="hidden" name="photoBase64" id="photo-base64">
@@ -144,6 +146,7 @@
             <label class="description-label">Description
               <textarea name="description" rows="5" maxlength="3000" placeholder="Décrivez en quelques mots la raison de votre demande." required></textarea>
             </label>
+            <label class="privacy-consent"><input name="consent" type="checkbox" value="yes" required><span>J’accepte l’envoi de ma demande et de la photo par e-mail pour recevoir une réponse. J’ai lu la <a href="/confidentialite.html">politique de confidentialité</a>. Si la demande concerne un mineur, je confirme être son représentant légal.</span></label>
             <button class="button button-primary form-submit" type="submit">Envoyer par e-mail</button>
             <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
           </form>
@@ -173,92 +176,10 @@
       <path class="symbol-base" d="M10.5 35.5c7.4 6.4 19.6 6.4 27 0"/>
       <circle class="symbol-core" cx="24" cy="18" r="2.6"/>
     </svg></span><span class="brand-lockup"><span class="brand-name">Le Geste Magnétique</span><span class="brand-subtitle">Magnétisme à distance</span></span></a>
-    <span>© 2026 · Tous droits réservés</span>
+    <span>© 2026 · Tous droits réservés · <a href="/mentions-legales.html">Mentions légales</a> · <a href="/confidentialite.html">Confidentialité</a></span>
     <p class="medical-note">Cette pratique ne constitue pas un avis médical.</p>
   </footer>
-  <script>
-    const contactForm = document.querySelector("#contact-form");
-    const photoInput = document.querySelector("#photo-input");
-    const previewWrap = document.querySelector("#photo-preview-wrap");
-    const photoPreview = document.querySelector("#photo-preview");
-    const photoFilename = document.querySelector("#photo-filename");
-    const removePhoto = document.querySelector("#remove-photo");
-    const photoBase64 = document.querySelector("#photo-base64");
-    const photoFilenameValue = document.querySelector("#photo-filename-value");
-    const photoMimeType = document.querySelector("#photo-mime-type");
-    const formStatus = document.querySelector("#form-status");
-    const responseFrame = document.querySelector("#mail-response-frame");
-    const submitButton = contactForm.querySelector(".form-submit");
-    let photoUrl = "";
-    let submissionPending = false;
-
-    photoInput.addEventListener("change", () => {
-      const file = photoInput.files[0];
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-      if (!file) {
-        previewWrap.hidden = true;
-        return;
-      }
-      photoUrl = URL.createObjectURL(file);
-      photoPreview.src = photoUrl;
-      photoFilename.textContent = file.name;
-      previewWrap.hidden = false;
-    });
-
-    removePhoto.addEventListener("click", () => {
-      photoInput.value = "";
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-      photoUrl = "";
-      previewWrap.hidden = true;
-    });
-
-    window.addEventListener("message", (event) => {
-      if (event.source !== responseFrame.contentWindow || event.data?.type !== "le-geste-mail-result") return;
-      submissionPending = false;
-      submitButton.disabled = false;
-      formStatus.textContent = event.data.ok
-        ? "Votre demande a bien été envoyée."
-        : "L’envoi a échoué. Vous pouvez m’écrire directement à legestemagnetique@gmail.com.";
-      if (event.data.ok) {
-        contactForm.reset();
-        if (photoUrl) URL.revokeObjectURL(photoUrl);
-        photoUrl = "";
-        previewWrap.hidden = true;
-      }
-    });
-
-    contactForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!contactForm.reportValidity() || submissionPending) return;
-      const photo = photoInput.files[0];
-      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-      if (!photo || !allowedTypes.includes(photo.type) || photo.size > 5 * 1024 * 1024) {
-        formStatus.textContent = "Choisissez une photo JPEG, PNG ou WebP de 5 Mo maximum.";
-        return;
-      }
-      if (contactForm.action.includes("AKfycbyiFkHyySKQaPC5GJBR_yIcPe3R4QUk96HtQvTTbzVifwagn-YqvtAonQINmmQ8Rxqt")) {
-        formStatus.textContent = "Le formulaire est en cours de configuration.";
-        return;
-      }
-      try {
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(photo);
-        });
-        photoBase64.value = String(dataUrl).split(",", 2)[1] || "";
-        photoFilenameValue.value = photo.name;
-        photoMimeType.value = photo.type;
-        submissionPending = true;
-        submitButton.disabled = true;
-        formStatus.textContent = "Envoi en cours…";
-        contactForm.submit();
-      } catch {
-        formStatus.textContent = "La photo n’a pas pu être préparée. Réessayez ou écrivez-moi par e-mail.";
-      }
-    });
-  </script>
+  <script src="/app.js" defer></script>
 </body>
 </html>
 
