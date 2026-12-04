@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://le-geste-magnetique-qc9g.onrender.com/sitemap.xml
+
