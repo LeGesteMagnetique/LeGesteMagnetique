@@ -23,15 +23,20 @@ function doPost(e) {
 
     const nom = clean_(data.nom, 100);
     const prenom = clean_(data.prenom, 100);
-    const ageText = clean_(data.age, 3);
+    const birthDate = clean_(data.birthDate, 10);
     const email = clean_(data.email, 254);
     const description = clean_(data.description, 3000);
     const mimeType = clean_(data.photoMimeType, 80).toLowerCase();
     const base64 = String(data.photoBase64 || '').replace(/\s/g, '');
     const consent = data.consent === 'yes';
-    const age = Number(ageText);
+    const birthDateMatch = birthDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const parsedBirthDate = birthDateMatch ? new Date(Date.UTC(
+      Number(birthDateMatch[1]), Number(birthDateMatch[2]) - 1, Number(birthDateMatch[3]))) : null;
+    const validBirthDate = parsedBirthDate &&
+      parsedBirthDate.toISOString().slice(0, 10) === birthDate &&
+      birthDate <= Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 
-    if (!nom || !prenom || !Number.isInteger(age) || age < 1 || age > 120 ||
+    if (!nom || !prenom || !validBirthDate ||
         !email || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
         !description || !consent) {
       return response_(false, requestNonce);
@@ -53,14 +58,14 @@ function doPost(e) {
         .replace(/^\.+/, '') || `photo.${extension}`;
       attachments.push(Utilities.newBlob(bytes, mimeType, filename));
     }
-    const subject = `${nom} ${prenom} ${age}`.replace(/[\r\n]+/g, ' ').trim();
+    const subject = `${nom} ${prenom} ${birthDate}`.replace(/[\r\n]+/g, ' ').trim();
     const body = [
       'Description :',
       description,
       '',
       `Nom : ${nom}`,
       `Prénom : ${prenom}`,
-      `Âge : ${age}`,
+      `Date de naissance : ${birthDate}`,
       `E-mail : ${email}`
     ].join('\n');
 
