@@ -28,5 +28,5 @@ services:
         value: same-origin
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; base-uri 'self'; form-action 'self' https://script.google.com; frame-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; base-uri 'self'; form-action 'self' https://script.google.com; frame-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; style-src 'self'; script-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 
