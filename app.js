@@ -14,6 +14,7 @@ const reviewStatus = document.querySelector("#review-status");
 const reviewSubmit = reviewForm.querySelector(".review-submit");
 const contactNonceInput = document.querySelector("#contact-request-nonce");
 const reviewNonceInput = document.querySelector("#review-request-nonce");
+const mobileMenu = document.querySelector(".mobile-menu");
 let photoUrl = "";
 let submissionPending = false;
 let reviewPending = false;
@@ -72,6 +73,12 @@ function createRequestNonce() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
+
+mobileMenu.querySelectorAll("nav a").forEach((link) => {
+  link.addEventListener("click", () => {
+    mobileMenu.open = false;
+  });
+});
 
 function isAppsScriptOrigin(origin) {
   return origin === "https://script.google.com" ||
