@@ -14,11 +14,12 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  const data = (e && e.parameter) || {};
+  const requestNonce = clean_(data.requestNonce, 64);
   try {
-    const data = (e && e.parameter) || {};
-    if (data.website) return response_(true);
-    if (!reserveRateLimitSlot_()) return response_(false);
-    if (data.review === 'yes') return sendReview_(data);
+    if (data.website) return response_(true, requestNonce);
+    if (!reserveRateLimitSlot_()) return response_(false, requestNonce);
+    if (data.review === 'yes') return sendReview_(data, requestNonce);
 
     const nom = clean_(data.nom, 100);
     const prenom = clean_(data.prenom, 100);
@@ -33,17 +34,17 @@ function doPost(e) {
     if (!nom || !prenom || !Number.isInteger(age) || age < 1 || age > 120 ||
         !email || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
         !description || !consent) {
-      return response_(false);
+      return response_(false, requestNonce);
     }
     const attachments = [];
     if (base64) {
       if (!ALLOWED_IMAGE_TYPES.includes(mimeType) || base64.length > 7 * 1024 * 1024) {
-        return response_(false);
+        return response_(false, requestNonce);
       }
 
       const bytes = Utilities.base64Decode(base64);
       if (!bytes.length || bytes.length > MAX_PHOTO_BYTES || !hasImageSignature_(bytes, mimeType)) {
-        return response_(false);
+        return response_(false, requestNonce);
       }
 
       const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/png' ? 'png' : 'webp';
@@ -71,18 +72,18 @@ function doPost(e) {
       attachments: attachments,
       name: 'Le Geste Magnétique'
     });
-    return response_(true);
+    return response_(true, requestNonce);
   } catch (error) {
-    return response_(false);
+    return response_(false, requestNonce);
   }
 }
 
-function sendReview_(data) {
+function sendReview_(data, requestNonce) {
   const rating = Number(clean_(data.rating, 1));
   const name = clean_(data.reviewName, 50);
   const review = clean_(data.reviewText, 1000);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !name || !review || data.reviewConsent !== 'yes') {
-    return response_(false);
+    return response_(false, requestNonce);
   }
 
   const id = Utilities.getUuid();
@@ -140,7 +141,7 @@ function sendReview_(data) {
     ].join(''),
     name: 'Le Geste Magnétique — Avis'
   });
-  return response_(true);
+  return response_(true, requestNonce);
 }
 
 function moderationUrl_(baseUrl, token) {
@@ -275,10 +276,10 @@ function clean_(value, maxLength) {
   return String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, maxLength);
 }
 
-function response_(ok) {
-  const message = JSON.stringify({ type: 'le-geste-mail-result', ok: ok });
+function response_(ok, requestNonce) {
+  const message = JSON.stringify({ type: 'le-geste-mail-result', ok: ok, nonce: clean_(requestNonce, 64) });
   return HtmlService.createHtmlOutput(
-    `<script>parent.postMessage(${message}, '*');</script>`
+    `<script>window.top.postMessage(${message}, 'https://legestemagnetique.fr');</script>`
   ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
