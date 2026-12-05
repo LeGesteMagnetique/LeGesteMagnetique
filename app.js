@@ -19,6 +19,47 @@ let submissionPending = false;
 let responseTimer;
 let reviewTimer;
 
+window.renderPublishedReviews = function (reviews) {
+  const container = document.querySelector(".published-reviews");
+  container.replaceChildren();
+  if (!Array.isArray(reviews) || reviews.length === 0) {
+    container.textContent = "Aucun avis publié pour le moment. Votre retour pourra apparaître ici après validation.";
+    return;
+  }
+  reviews.forEach((review) => {
+    if (!review || !Number.isInteger(Number(review.rating)) || Number(review.rating) < 1 || Number(review.rating) > 5) return;
+    const card = document.createElement("article");
+    card.className = "published-review";
+    const stars = document.createElement("div");
+    stars.className = "published-review-stars";
+    stars.setAttribute("aria-label", `${Number(review.rating)} étoiles sur 5`);
+    stars.textContent = "★".repeat(Number(review.rating)) + "☆".repeat(5 - Number(review.rating));
+    const quote = document.createElement("blockquote");
+    quote.textContent = String(review.review || "");
+    const author = document.createElement("p");
+    author.className = "published-review-author";
+    author.textContent = String(review.name || "");
+    card.append(stars, quote, author);
+    container.append(card);
+  });
+  if (!container.childElementCount) container.textContent = "Aucun avis publié pour le moment.";
+};
+
+function loadPublishedReviews() {
+  const source = new URL(reviewForm.action);
+  source.searchParams.set("action", "published");
+  source.searchParams.set("callback", "renderPublishedReviews");
+  const script = document.createElement("script");
+  script.src = source.toString();
+  script.async = true;
+  script.onerror = () => {
+    document.querySelector(".published-reviews").textContent = "Les avis publiés ne sont pas disponibles pour le moment.";
+  };
+  document.head.append(script);
+}
+
+loadPublishedReviews();
+
 function setStatus(element, message, success = false) {
   element.classList.toggle("is-success", success);
   element.textContent = message;
