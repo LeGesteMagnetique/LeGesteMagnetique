@@ -8,14 +8,17 @@ const photoBase64 = document.querySelector("#photo-base64");
 const photoFilenameValue = document.querySelector("#photo-filename-value");
 const photoMimeType = document.querySelector("#photo-mime-type");
 const formStatus = document.querySelector("#form-status");
-const responseFrame = document.querySelector("#mail-response-frame");
 const submitButton = contactForm.querySelector(".form-submit");
 const reviewForm = document.querySelector("#review-form");
-const reviewFrame = document.querySelector("#review-response-frame");
 const reviewStatus = document.querySelector("#review-status");
 const reviewSubmit = reviewForm.querySelector(".review-submit");
+const contactNonceInput = document.querySelector("#contact-request-nonce");
+const reviewNonceInput = document.querySelector("#review-request-nonce");
 let photoUrl = "";
 let submissionPending = false;
+let reviewPending = false;
+let contactNonce = "";
+let reviewNonce = "";
 let responseTimer;
 let reviewTimer;
 
@@ -65,6 +68,17 @@ function setStatus(element, message, success = false) {
   element.textContent = message;
 }
 
+function createRequestNonce() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function isAppsScriptOrigin(origin) {
+  return origin === "https://script.google.com" ||
+    origin === "https://script.googleusercontent.com" ||
+    /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(origin);
+}
+
 photoInput.addEventListener("change", () => {
   const file = photoInput.files[0];
   if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -87,10 +101,11 @@ removePhoto.addEventListener("click", () => {
 });
 
 window.addEventListener("message", (event) => {
-  if (event.data?.type !== "le-geste-mail-result") return;
-  if (event.source === responseFrame.contentWindow) {
+  if (!isAppsScriptOrigin(event.origin) || event.data?.type !== "le-geste-mail-result" || typeof event.data.ok !== "boolean") return;
+  if (submissionPending && contactNonce && event.data.nonce === contactNonce) {
     clearTimeout(responseTimer);
     submissionPending = false;
+    contactNonce = "";
     submitButton.disabled = false;
     setStatus(formStatus, event.data.ok
       ? "Merci, votre demande a bien été envoyée."
@@ -101,8 +116,10 @@ window.addEventListener("message", (event) => {
       photoUrl = "";
       previewWrap.hidden = true;
     }
-  } else if (event.source === reviewFrame.contentWindow) {
+  } else if (reviewPending && reviewNonce && event.data.nonce === reviewNonce) {
     clearTimeout(reviewTimer);
+    reviewPending = false;
+    reviewNonce = "";
     reviewSubmit.disabled = false;
     setStatus(reviewStatus, event.data.ok
       ? "Merci pour votre avis ! Il a bien été envoyé à Jérémy pour vérification avant publication."
@@ -114,12 +131,21 @@ window.addEventListener("message", (event) => {
 contactForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!contactForm.reportValidity() || submissionPending) return;
+  submissionPending = true;
+  submitButton.disabled = true;
+  contactNonce = createRequestNonce();
+  contactNonceInput.value = contactNonce;
   const photo = photoInput.files[0];
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
   if (photo && (!allowedTypes.includes(photo.type) || photo.size > 5 * 1024 * 1024)) {
+    submissionPending = false;
+    contactNonce = "";
+    contactNonceInput.value = "";
+    submitButton.disabled = false;
     setStatus(formStatus, "La photo doit être au format JPEG, PNG ou WebP et faire 5 Mo maximum.");
     return;
   }
+  setStatus(formStatus, photo ? "Préparation de la photo…" : "Envoi de votre demande…");
   try {
     photoBase64.value = "";
     photoFilenameValue.value = "";
@@ -135,17 +161,19 @@ contactForm.addEventListener("submit", async (event) => {
       photoFilenameValue.value = photo.name;
       photoMimeType.value = photo.type;
     }
-    submissionPending = true;
-    submitButton.disabled = true;
-    setStatus(formStatus, "Envoi en cours…");
+    setStatus(formStatus, "Envoi de votre demande…");
     contactForm.submit();
     responseTimer = setTimeout(() => {
       submissionPending = false;
+      contactNonce = "";
+      contactNonceInput.value = "";
       submitButton.disabled = false;
-      setStatus(formStatus, "L’envoi prend trop de temps. Vérifiez votre messagerie avant de réessayer.");
+      setStatus(formStatus, "La confirmation tarde. Vérifiez votre boîte mail avant de renvoyer la demande, pour éviter un doublon.");
     }, 45000);
   } catch {
     submissionPending = false;
+    contactNonce = "";
+    contactNonceInput.value = "";
     submitButton.disabled = false;
     setStatus(formStatus, "La photo n’a pas pu être préparée. Réessayez ou écrivez-moi directement à legestemagnetique@gmail.com.");
   }
@@ -153,13 +181,18 @@ contactForm.addEventListener("submit", async (event) => {
 
 reviewForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!reviewForm.reportValidity() || reviewSubmit.disabled) return;
+  if (!reviewForm.reportValidity() || reviewPending) return;
+  reviewPending = true;
+  reviewNonce = createRequestNonce();
+  reviewNonceInput.value = reviewNonce;
   reviewSubmit.disabled = true;
-  setStatus(reviewStatus, "Envoi de votre avis…");
+  setStatus(reviewStatus, "Envoi de votre avis pour vérification…");
   reviewForm.submit();
   reviewTimer = setTimeout(() => {
+    reviewPending = false;
+    reviewNonce = "";
     reviewSubmit.disabled = false;
-    setStatus(reviewStatus, "L’envoi prend trop de temps. Vous pouvez réessayer.");
-  }, 45000);
+    setStatus(reviewStatus, "La confirmation tarde. Vérifiez votre boîte mail avant de renvoyer l’avis, pour éviter un doublon.");
+  }, 30000);
 });
 
