@@ -102,7 +102,11 @@ removePhoto.addEventListener("click", () => {
 
 window.addEventListener("message", (event) => {
   if (!isAppsScriptOrigin(event.origin) || event.data?.type !== "le-geste-mail-result" || typeof event.data.ok !== "boolean") return;
-  if (submissionPending && contactNonce && event.data.nonce === contactNonce) {
+  const contactResponse = event.data.nonce === contactNonce ||
+    (!event.data.nonce && event.source === document.querySelector("#mail-response-frame").contentWindow);
+  const reviewResponse = event.data.nonce === reviewNonce ||
+    (!event.data.nonce && event.source === document.querySelector("#review-response-frame").contentWindow);
+  if (submissionPending && contactNonce && contactResponse) {
     clearTimeout(responseTimer);
     submissionPending = false;
     contactNonce = "";
@@ -116,7 +120,7 @@ window.addEventListener("message", (event) => {
       photoUrl = "";
       previewWrap.hidden = true;
     }
-  } else if (reviewPending && reviewNonce && event.data.nonce === reviewNonce) {
+  } else if (reviewPending && reviewNonce && reviewResponse) {
     clearTimeout(reviewTimer);
     reviewPending = false;
     reviewNonce = "";
