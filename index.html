@@ -36,6 +36,7 @@
       <a href="#chakras">Chakras</a>
       <a href="#pierres">Pierres</a>
       <a href="#tarif">Tarif</a>
+      <a href="#avis">Avis</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
     <details class="mobile-menu">
@@ -46,6 +47,7 @@
         <a href="#chakras">Chakras</a>
         <a href="#pierres">Pierres</a>
         <a href="#tarif">Tarif</a>
+        <a href="#avis">Avis</a>
         <a href="#contact">Contact</a>
       </nav>
     </details>
@@ -144,6 +146,7 @@
             <input type="hidden" name="photoBase64" id="photo-base64">
             <input type="hidden" name="photoFilename" id="photo-filename-value">
             <input type="hidden" name="photoMimeType" id="photo-mime-type">
+            <input type="hidden" name="requestNonce" id="contact-request-nonce">
             <label class="form-honeypot" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
             <div id="photo-preview-wrap" class="photo-preview-wrap" hidden><img id="photo-preview" alt="Aperçu de la photo choisie"><span id="photo-filename"></span><button type="button" id="remove-photo" class="remove-photo">Retirer</button></div>
             <label class="description-label">Description
@@ -181,6 +184,7 @@
         <form id="review-form" class="review-card" action="https://script.google.com/macros/s/AKfycbyiFkHyySKQaPC5GJBR_yIcPe3R4QUk96HtQvTTbzVifwagn-YqvtAonQINmmQ8Rxqt/exec" method="post" target="review-response-frame" novalidate>
           <h3>Partager un avis</h3>
           <input type="hidden" name="review" value="yes">
+          <input type="hidden" name="requestNonce" id="review-request-nonce">
           <fieldset class="rating-fieldset">
             <legend>Votre note</legend>
             <div class="rating-control" role="radiogroup" aria-label="Choisir une note sur cinq">
